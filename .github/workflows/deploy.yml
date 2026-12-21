@@ -31,7 +31,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_ADMIN_EMAIL: ${{ secrets.VITE_ADMIN_EMAIL }}
-        run: npm run build
+        run: node scripts/generate-sitemap.js && npm run build
 
       - name: Show Built Bundle
         run: grep -o 'assets/index-[^"]*' dist/index.html
