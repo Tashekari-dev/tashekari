@@ -58,5 +58,5 @@ jobs:
           local-dir: ./dist/
           server-dir: ${{ secrets.FTP_SERVER_DIR }}
           state-name: .ftp-deploy-public-html-state-v2.json
-          timeout: 120000
+          timeout: 300000
           log-level: verbose
