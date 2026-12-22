@@ -53,7 +53,7 @@ ${[...staticEntries, ...productEntries].join("")}
 </urlset>`;
 
   writeFileSync("public/sitemap.xml", sitemap, "utf8");
-
+  
   console.log(
     `Sitemap generated with ${staticUrls.length} pages and ${productList.length} products.`
   );
