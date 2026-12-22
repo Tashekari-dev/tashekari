@@ -1,3 +1,4 @@
+
 name: Deploy Tashekari
 
 on:
@@ -32,6 +33,15 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_ADMIN_EMAIL: ${{ secrets.VITE_ADMIN_EMAIL }}
         run: node scripts/generate-sitemap.js && npm run build
+
+      - name: Verify Generated Sitemap
+        run: |
+          echo "Sitemap size:"
+          wc -c dist/sitemap.xml
+          echo "Product URLs:"
+          grep -c '/product/' dist/sitemap.xml
+          echo "First product URLs:"
+          grep '/product/' dist/sitemap.xml | head -5
 
       - name: Show Built Bundle
         run: grep -o 'assets/index-[^"]*' dist/index.html
