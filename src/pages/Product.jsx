@@ -295,6 +295,128 @@ export default function Product() {
 
     fetchProductData();
   }, [id]);
+    // Dynamic SEO metadata for each product
+  useEffect(() => {
+    if (!product) return;
+
+    const previousTitle = document.title;
+    const metaChanges = [];
+    let canonicalElement = document.head.querySelector(
+      'link[rel="canonical"]'
+    );
+
+    let canonicalCreated = false;
+    let previousCanonical = null;
+
+    const productName = String(
+      product.name || "Handmade Macrame Product"
+    ).trim();
+
+    const seoTitle = `${productName} | Tashekari`;
+
+    const cleanDescription = String(
+      product.description || ""
+    )
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const fallbackDescription =
+      `Explore ${productName} from Tashekari's handmade collection. Shop online in India.`;
+
+    const seoDescription = (
+      cleanDescription || fallbackDescription
+    ).slice(0, 157).trim() + (
+      (cleanDescription || fallbackDescription).length > 157
+        ? "..."
+        : ""
+    );
+
+    const canonicalUrl =
+      `https://tashekari.in/product/${encodeURIComponent(product.id)}`;
+
+    const imageUrl = new URL(
+      product.image || "/og-image.png",
+      window.location.origin
+    ).href;
+
+    function updateMeta(attribute, key, content) {
+      const selector = `meta[${attribute}="${key}"]`;
+
+      let element = document.head.querySelector(selector);
+      let created = false;
+
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attribute, key);
+        document.head.appendChild(element);
+        created = true;
+      }
+
+      const previousContent = element.getAttribute("content");
+
+      element.setAttribute("content", content);
+
+      metaChanges.push({
+        element,
+        previousContent,
+        created,
+      });
+    }
+
+    document.title = seoTitle;
+
+    updateMeta("name", "description", seoDescription);
+
+    updateMeta("property", "og:title", seoTitle);
+    updateMeta("property", "og:description", seoDescription);
+    updateMeta("property", "og:type", "product");
+    updateMeta("property", "og:url", canonicalUrl);
+    updateMeta("property", "og:image", imageUrl);
+    updateMeta("property", "og:site_name", "Tashekari");
+
+    updateMeta("name", "twitter:card", "summary_large_image");
+    updateMeta("name", "twitter:title", seoTitle);
+    updateMeta("name", "twitter:description", seoDescription);
+    updateMeta("name", "twitter:image", imageUrl);
+
+    if (!canonicalElement) {
+      canonicalElement = document.createElement("link");
+      canonicalElement.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalElement);
+      canonicalCreated = true;
+    } else {
+      previousCanonical = canonicalElement.getAttribute("href");
+    }
+
+    canonicalElement.setAttribute("href", canonicalUrl);
+
+    return () => {
+      document.title = previousTitle;
+
+      metaChanges.reverse().forEach((change) => {
+        if (change.created) {
+          change.element.remove();
+        } else if (change.previousContent === null) {
+          change.element.removeAttribute("content");
+        } else {
+          change.element.setAttribute(
+            "content",
+            change.previousContent
+          );
+        }
+      });
+
+      if (canonicalCreated) {
+        canonicalElement.remove();
+      } else {
+        canonicalElement.setAttribute(
+          "href",
+          previousCanonical || ""
+        );
+      }
+    };
+  }, [product]);
 
   useEffect(() => {
     async function fetchApprovedReviews() {
